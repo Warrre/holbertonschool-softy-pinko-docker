@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  back-end:
+    image: softy-pinko-back-end:task6
+    build:
+      context: ../task3/back-end
+      dockerfile: Dockerfile
+    expose:
+      - "5252"
+
+  front-end:
+    image: softy-pinko-front-end:task6
+    build:
+      context: ../task3/front-end
+      dockerfile: Dockerfile
+    volumes:
+      - ./front-end/index.html:/var/www/html/softy-pinko-front-end/index.html:ro
+    expose:
+      - "9000"
+    depends_on:
+      - back-end
+
+  proxy:
+    image: softy-pinko-proxy:task6
+    build:
+      context: ./proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - front-end
+      - back-end

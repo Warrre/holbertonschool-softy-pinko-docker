@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  back-end:
+    image: softy-pinko-back-end:task5
+    build:
+      context: ../task3/back-end
+      dockerfile: Dockerfile
+    # Internal port only (no host mapping); reachable via service name
+    expose:
+      - "5252"
+
+  front-end:
+    image: softy-pinko-front-end:task5
+    build:
+      context: ../task3/front-end
+      dockerfile: Dockerfile
+    # Override index.html to point to proxy /api
+    volumes:
+      - ./front-end/index.html:/var/www/html/softy-pinko-front-end/index.html:ro
+    expose:
+      - "9000"
+    depends_on:
+      - back-end
+
+  proxy:
+    image: softy-pinko-proxy:task5
+    build:
+      context: ./proxy
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - front-end
+      - back-end
